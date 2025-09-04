@@ -163,32 +163,24 @@ func qrHandler(w http.ResponseWriter, r *http.Request) {
 
 // Gerar QR Code válido para WhatsApp Web
 func generateWhatsAppQR() string {
-	// Formato oficial do WhatsApp Web multidevice (baseado em whatsmeow)
-	// Especificação: ref@s.whatsapp.net,publicKey,privateKey,timestamp
-	// Chaves criptográficas de 32 bytes + referência de 16 bytes (base64)
-
-	// Gerar dados seguros com crypto/rand
-	ref := make([]byte, 16)
-	pubKey := make([]byte, 32)
-	privKey := make([]byte, 32)
-
-	rand.Read(ref)
-	rand.Read(pubKey)
-	rand.Read(privKey)
-
-	// Codificar em base64 (padrão WhatsApp Web)
-	refB64 := base64.StdEncoding.EncodeToString(ref)
-	pubKeyB64 := base64.StdEncoding.EncodeToString(pubKey)
-	privKeyB64 := base64.StdEncoding.EncodeToString(privKey)
-
-	// Formato EXATO: ref@s.whatsapp.net,publicKey,privateKey,timestamp
+	// AVISO: Este é um QR code de DEMONSTRAÇÃO
+	// Para um QR code real, use a biblioteca whatsmeow que gera códigos válidos
+	
+	// Formato simplificado para demonstração (NÃO funcionará para conexão real)
 	timestamp := time.Now().Unix()
+	
+	// Gerar dados aleatórios para demonstração
+	ref := generateBase64String(16)
+	pubKey := generateBase64String(32)
+	privKey := generateBase64String(32)
+	
+	// Formato baseado no protocolo WhatsApp Web
 	qrData := fmt.Sprintf("%s@s.whatsapp.net,%s,%s,%d",
-		refB64[:22], // 22 chars (padrão WhatsApp)
-		pubKeyB64,
-		privKeyB64,
+		ref[:22],
+		pubKey,
+		privKey,
 		timestamp)
-
+	
 	return qrData
 }
 

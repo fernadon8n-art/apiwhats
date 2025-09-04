@@ -397,8 +397,8 @@ func (h *Handler) GetInstanceQR(c *gin.Context) {
 		return
 	}
 
-	// Aguardar QR code por até 10 segundos
-	timeout := time.After(10 * time.Second)
+	// Aguardar QR code por até 30 segundos
+	timeout := time.After(30 * time.Second)
 	qrChan := instance.Client.GetQRCode()
 
 	select {
@@ -407,13 +407,18 @@ func (h *Handler) GetInstanceQR(c *gin.Context) {
 			c.JSON(http.StatusOK, APIResponse{
 				Success: true,
 				Data: map[string]string{
-					"qrCode": qrItem.Code,
+					"event":   qrItem.Event,
+					"qrCode":  qrItem.Code,
+					"expires": time.Now().Add(30 * time.Second).Unix(),
 				},
 			})
 		} else {
 			c.JSON(http.StatusOK, APIResponse{
 				Success: true,
 				Message: "Status: " + qrItem.Event,
+				Data: map[string]interface{}{
+					"event": qrItem.Event,
+				},
 			})
 		}
 	case <-timeout:
@@ -565,15 +570,29 @@ func (h *Handler) GetQRCode(c *gin.Context) {
 		return
 	}
 
-	// Aguardar QR code por até 10 segundos
-	timeout := time.After(10 * time.Second)
+	// Aguardar QR code por até 30 segundos
+	timeout := time.After(30 * time.Second)
 
 	select {
 	case qr := <-h.waClient.GetQRCode():
-		c.JSON(http.StatusOK, APIResponse{
-			Success: true,
-			Data:    qr,
-		})
+		if qr.Event == "code" {
+			c.JSON(http.StatusOK, APIResponse{
+				Success: true,
+				Data: map[string]interface{}{
+					"event":   qr.Event,
+					"qrCode":  qr.Code,
+					"expires": time.Now().Add(30 * time.Second).Unix(),
+				},
+			})
+		} else {
+			c.JSON(http.StatusOK, APIResponse{
+				Success: true,
+				Message: "Status: " + qr.Event,
+				Data: map[string]interface{}{
+					"event": qr.Event,
+				},
+			})
+		}
 	case <-timeout:
 		c.JSON(http.StatusRequestTimeout, APIResponse{
 			Success: false,

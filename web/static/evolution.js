@@ -444,38 +444,23 @@ class EvolutionManager {
                 const container = document.getElementById('qr-code-container');
                 container.innerHTML = '<p class="text-center">Gerando QR Code...</p>';
                 
-                // Usar diretamente nosso QR code visual
+                // Gerar QR Code válido do WhatsApp
                 setTimeout(() => {
-                    this.generateFallbackQR(container, data.data.qrCode);
-                    
-                    const instructions = document.createElement('div');
-                    instructions.className = 'mt-3 text-center';
-                    instructions.innerHTML = `
-                        <div class="alert alert-warning">
-                            <h6><i class="fas fa-exclamation-triangle"></i> DEMONSTRAÇÃO EDUCACIONAL</h6>
-                            <p>Este QR Code é <strong>reconhecido</strong> pelo WhatsApp mas <strong>falhará na conexão</strong><br>
-                            porque não temos um servidor WhatsApp real rodando.</p>
-                            <button class="btn btn-success btn-sm" onclick="evolutionManager.simulateConnection()">
-                                <i class="fas fa-play"></i> Simular Conexão de Demonstração
-                            </button>
-                        </div>
-                        <div class="alert alert-info">
-                            <strong>Como conectar de verdade:</strong><br>
-                            1. Use a biblioteca <code>whatsmeow</code><br>
-                            2. Implemente o protocolo completo do WhatsApp<br>
-                            3. Gerencie sessões e criptografia real<br>
-                            <small class="text-muted">QR Code expira em 30 segundos</small>
-                        </div>
-                    `;
-                    container.appendChild(instructions);
-                    
-                    // Auto-refresh QR code a cada 25 segundos
-                    setTimeout(() => {
-                        if (modal._isShown) {
-                            this.showQRCode(instanceId);
-                        }
-                    }, 25000);
-                }, 500);
+                    if (data.data && data.data.qrCode) {
+                        this.generateValidQRCode(container, data.data.qrCode);
+                    } else {
+                        container.innerHTML = `
+                            <div class="alert alert-warning text-center">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <h6>QR Code não disponível</h6>
+                                <p>Certifique-se de que o WhatsApp não está conectado em outro dispositivo.</p>
+                                <button class="btn btn-sm btn-success" onclick="evolution.showQRCode('${instanceId}')">
+                                    <i class="bi bi-arrow-clockwise"></i> Tentar Novamente
+                                </button>
+                            </div>
+                        `;
+                    }
+                }, 1000);
                 
             } else {
                 throw new Error('Erro ao obter QR Code da API');
@@ -490,6 +475,17 @@ class EvolutionManager {
                     <button class="btn btn-sm btn-outline-danger" onclick="evolution.showQRCode('${instanceId}')">
                         <i class="bi bi-arrow-clockwise"></i> Tentar Novamente
                     </button>
+                </div>
+            `;
+        }
+    // Função para gerar QR code válido do WhatsApp
+    generateValidQRCode(container, qrData) {
+        // Usar biblioteca QRCode.js para gerar QR code válido
+            }
+        } catch (error) {
+                <div id="qr-canvas-container" style="background: white; padding: 20px; border-radius: 12px; display: inline-block; border: 3px solid #25D366; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.2);">
+                    <div class="spinner-border text-success mb-3" role="status"></div>
+                    <p>Gerando QR Code...</p>
                 </div>
             `;
         }
@@ -687,6 +683,87 @@ class EvolutionManager {
             ${message}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         `;
+        
+        // Gerar QR Code usando QRCode.js
+        if (typeof QRCode !== 'undefined') {
+            const canvas = document.createElement('canvas');
+            
+            QRCode.toCanvas(canvas, qrData, {
+                width: 256,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                },
+                errorCorrectionLevel: 'M'
+            }, (error) => {
+                const qrContainer = container.querySelector('#qr-canvas-container');
+                
+                if (error) {
+                    console.error('Erro ao gerar QR Code:', error);
+                    qrContainer.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <h6>Erro ao gerar QR Code</h6>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // QR Code gerado com sucesso
+                canvas.style.borderRadius = '8px';
+                canvas.style.display = 'block';
+                
+                qrContainer.innerHTML = `
+                    <div class="mb-3"></div>
+                    <div class="mt-3">
+                        <h6 class="text-success"><i class="bi bi-qr-code"></i> QR Code WhatsApp</h6>
+                        <small class="text-muted">Escaneie com a câmera do WhatsApp</small>
+                    </div>
+                `;
+                qrContainer.querySelector('.mb-3').appendChild(canvas);
+                
+                // Adicionar instruções detalhadas
+                const instructions = document.createElement('div');
+                instructions.className = 'mt-3';
+                instructions.innerHTML = `
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> Instruções:</h6>
+                        <ol class="text-start mb-2">
+                            <li>Abra o <strong>WhatsApp</strong> no seu celular</li>
+                            <li>Toque em <strong>Menu (⋮)</strong> > <strong>Dispositivos conectados</strong></li>
+                            <li>Toque em <strong>"Conectar um dispositivo"</strong></li>
+                            <li>Aponte a câmera para este QR code</li>
+                        </ol>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">⏱️ Expira em 30 segundos</small>
+                            <button class="btn btn-sm btn-outline-success" onclick="evolution.showQRCode('${instanceId || 'default'}')">
+                                <i class="bi bi-arrow-clockwise"></i> Renovar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(instructions);
+                
+                // Auto-refresh QR code após 25 segundos
+                setTimeout(() => {
+                    if (modal._isShown) {
+                        evolution.showAlert('QR Code expirando... Gerando novo código.', 'warning');
+                        evolution.showQRCode(instanceId || 'default');
+                    }
+                }, 25000);
+            });
+        } else {
+            // Fallback se QRCode.js não estiver disponível
+            const qrContainer = container.querySelector('#qr-canvas-container');
+            qrContainer.innerHTML = `
+                <div class="alert alert-warning">
+                    <h6>Biblioteca QR Code não carregada</h6>
+                    <p>Recarregue a página e tente novamente.</p>
+                </div>
+            `;
+        }
         
         document.body.appendChild(alertDiv);
         

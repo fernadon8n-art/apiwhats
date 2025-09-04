@@ -70,8 +70,8 @@ type WhatsAppRow struct {
 
 func NewClient(ctx context.Context) (*Client, error) {
 	// Configurar logger
-	dbLog := waLog.Stdout("Database", "ERROR", true)
-	clientLog := waLog.Stdout("Client", "ERROR", true)
+	dbLog := waLog.Stdout("Database", "WARN", true)
+	clientLog := waLog.Stdout("Client", "INFO", true)
 
 	// Criar diretório de dados se não existir
 	if _, err := os.Stat("data"); os.IsNotExist(err) {
@@ -79,7 +79,7 @@ func NewClient(ctx context.Context) (*Client, error) {
 	}
 
 	// Inicializar banco SQLite
-	container, err := sqlstore.New(ctx, "sqlite3", "file:data/whatsapp.db?_foreign_keys=on", dbLog)
+	container, err := sqlstore.New(ctx, "sqlite3", "file:data/whatsapp.db?_foreign_keys=on&_journal_mode=WAL", dbLog)
 	if err != nil {
 		return nil, fmt.Errorf("erro ao criar container do banco: %v", err)
 	}

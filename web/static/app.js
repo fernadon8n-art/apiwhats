@@ -185,7 +185,7 @@ class WhatsAppAPI {
             this.showLoading('Obtendo QR Code...');
             const response = await this.makeRequest('/qr');
             
-            if (response.data.event === 'code') {
+            if (response.data && response.data.qrCode) {
                 this.displayQRCode(response.data);
             } else {
                 this.showAlert(response.message || 'QR Code não disponível', 'info');
@@ -201,27 +201,72 @@ class WhatsAppAPI {
         const container = document.getElementById('qr-container');
         const qrCodeDiv = document.getElementById('qr-code');
         
-        if (qrData.event === 'code' && qrData.code) {
+        if (qrData.qrCode) {
             // Limpar QR code anterior
             qrCodeDiv.innerHTML = '';
             
-            // Gerar novo QR code
-            QRCode.toCanvas(qrData.code, { width: 256 }, (error, canvas) => {
+            // Gerar QR code válido do WhatsApp
+            QRCode.toCanvas(qrData.qrCode, { 
+                width: 256,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                }
+            }, (error, canvas) => {
                 if (error) {
                     console.error('Erro ao gerar QR Code:', error);
+                    qrCodeDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Erro ao gerar QR Code: ${error.message}
+                        </div>
+                    `;
                     return;
                 }
+                
+                canvas.style.border = '2px solid #25D366';
+                canvas.style.borderRadius = '8px';
                 qrCodeDiv.appendChild(canvas);
+                
+                // Adicionar instruções
+                const instructions = document.createElement('div');
+                instructions.className = 'mt-3 text-center';
+                instructions.innerHTML = `
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> Como conectar:</h6>
+                        <ol class="text-start mb-0">
+                            <li>Abra o WhatsApp no seu celular</li>
+                            <li>Toque em <strong>Menu</strong> (⋮) > <strong>Dispositivos conectados</strong></li>
+                            <li>Toque em <strong>"Conectar um dispositivo"</strong></li>
+                            <li>Aponte a câmera para este QR code</li>
+                        </ol>
+                        <small class="text-muted">QR Code expira em 30 segundos</small>
+                    </div>
+                `;
+                qrCodeDiv.appendChild(instructions);
             });
             
             container.style.display = 'block';
             container.classList.add('fade-in');
             
-            this.showAlert('QR Code gerado! Escaneie com seu WhatsApp.', 'info');
+            this.showAlert('QR Code válido gerado! Escaneie com seu WhatsApp.', 'success');
+            
+            // Auto-refresh QR code após 25 segundos
+            setTimeout(() => {
+                if (container.style.display !== 'none') {
+                    this.showAlert('QR Code expirando... Gerando novo código.', 'warning');
+                    this.getQRCode();
+                }
+            }, 25000);
+            
         } else if (qrData.event === 'success') {
             this.clearQRCode();
             this.showAlert('Login realizado com sucesso!', 'success');
             this.checkStatus();
+        } else if (qrData.event === 'timeout') {
+            this.clearQRCode();
+            this.showAlert('QR Code expirou. Clique novamente para gerar um novo.', 'warning');
         }
     }
 
