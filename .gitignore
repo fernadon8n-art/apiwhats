@@ -1,0 +1,57 @@
+# Binários Go
+*.exe
+main
+apiwhats
+
+# Arquivos de log
+*.log
+logs/
+
+# Arquivos de banco de dados SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# Arquivos de sessão do WhatsApp
+session.db
+session.*
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Arquivos temporários
+*.tmp
+*.temp
+
+# Diretórios de dependências
+vendor/
+node_modules/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Arquivos de backup
+*.bak
+*.backup
+
+# Certificados e chaves
+*.pem
+*.key
+*.crt
+*.p12
+
+# Arquivos de teste
+test-results/
+coverage.out
+
+# Arquivos do Docker
+.dockerignore

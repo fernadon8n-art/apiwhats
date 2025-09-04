@@ -1,0 +1,160 @@
+{
+  "name": "WhatsApp API + n8n - Exemplos Completos",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "whatsapp",
+        "options": {}
+      },
+      "name": "🔗 Webhook WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "id": "webhook-whatsapp"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar mensagem recebida do WhatsApp\nconst data = items[0].json;\n\n// Verificar se é uma mensagem recebida\nif (data.event === 'message') {\n  const message = data.data.message.toLowerCase();\n  const from = data.data.from;\n  \n  let response = null;\n  \n  // Auto-respostas baseadas no conteúdo\n  if (message.includes('preço') || message.includes('valor')) {\n    response = {\n      to: from,\n      type: 'text',\n      message: '💰 Nossos preços começam em R$ 99. Deseja mais informações?'\n    };\n  }\n  \n  else if (message.includes('cardápio') || message.includes('menu')) {\n    response = {\n      to: from,\n      type: 'image',\n      mediaUrl: 'https://example.com/cardapio.jpg',\n      caption: '🍕 Aqui está nosso cardápio completo!'\n    };\n  }\n  \n  else if (message.includes('localização') || message.includes('endereço')) {\n    response = {\n      to: from,\n      type: 'location',\n      latitude: -23.5505,\n      longitude: -46.6333,\n      locationName: 'Nossa Loja',\n      address: 'Rua das Flores, 123 - São Paulo, SP'\n    };\n  }\n  \n  else if (message.includes('contato') || message.includes('suporte')) {\n    response = {\n      to: from,\n      type: 'contact',\n      contactName: 'Suporte Técnico',\n      contactPhone: '5511888888888'\n    };\n  }\n  \n  else if (message.includes('catálogo') || message.includes('produtos')) {\n    response = {\n      to: from,\n      type: 'list',\n      message: 'Escolha uma categoria:',\n      listTitle: 'Nossos Produtos',\n      listButton: 'Ver Categorias',\n      footerText: 'Selecione uma opção',\n      sections: [\n        {\n          title: 'Eletrônicos',\n          rows: [\n            { id: 'elet1', title: 'Smartphones', description: 'Últimos modelos' },\n            { id: 'elet2', title: 'Notebooks', description: 'Para trabalho' }\n          ]\n        },\n        {\n          title: 'Casa',\n          rows: [\n            { id: 'casa1', title: 'Móveis', description: 'Decoração moderna' }\n          ]\n        }\n      ]\n    };\n  }\n  \n  else if (message.includes('ajuda') || message.includes('help')) {\n    response = {\n      to: from,\n      type: 'buttons',\n      message: 'Como posso te ajudar?',\n      buttonText: 'Escolher Opção',\n      footerText: 'Atendimento 24h',\n      buttons: [\n        { id: 'btn1', text: '💰 Preços', type: 'reply' },\n        { id: 'btn2', text: '📞 Ligar', type: 'call', phone: '5511999999999' },\n        { id: 'btn3', text: '🌐 Site', type: 'url', url: 'https://example.com' }\n      ]\n    };\n  }\n  \n  else {\n    response = {\n      to: from,\n      type: 'text',\n      message: '👋 Olá! Sou um bot automático.\\n\\nDigite:\\n• \"preço\" para ver valores\\n• \"cardápio\" para ver produtos\\n• \"localização\" para nosso endereço\\n• \"contato\" para falar com suporte\\n• \"ajuda\" para mais opções'\n    };\n  }\n  \n  return [{ json: response }];\n}\n\n// Se não for mensagem, não processar\nreturn [];"
+      },
+      "name": "🤖 Processar Mensagem",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "id": "process-message"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/={{ $json.type }}",
+        "method": "POST",
+        "body": "={{ $json }}",
+        "options": {}
+      },
+      "name": "📤 Enviar Resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [680, 300],
+      "id": "send-response"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Exemplo de integração com CRM/Database\nconst message = items[0].json;\n\n// Salvar lead no banco de dados\nconst lead = {\n  phone: message.data.from,\n  message: message.data.message,\n  timestamp: new Date(),\n  source: 'whatsapp'\n};\n\nreturn [{ json: lead }];"
+      },
+      "name": "💾 Salvar no CRM",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 480],
+      "id": "save-crm"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "table": "leads",
+        "columns": "phone, message, timestamp, source",
+        "additionalFields": {}
+      },
+      "name": "🗄️ Database",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "position": [680, 480],
+      "id": "database"
+    },
+    {
+      "parameters": {
+        "schedule": "0 9 * * *",
+        "timezone": "America/Sao_Paulo"
+      },
+      "name": "⏰ Disparar Diário 9h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 600],
+      "id": "daily-trigger"
+    },
+    {
+      "parameters": {
+        "operation": "findAll",
+        "table": "clientes",
+        "where": "ativo = true"
+      },
+      "name": "👥 Buscar Clientes",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "position": [460, 600],
+      "id": "get-customers"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/image",
+        "method": "POST",
+        "body": "={\n  \"to\": \"{{ $json.phone }}@s.whatsapp.net\",\n  \"mediaUrl\": \"https://example.com/promocao-diaria.jpg\",\n  \"caption\": \"🎉 Promoção do dia! Confira nossas ofertas especiais.\"\n}",
+        "options": {}
+      },
+      "name": "📸 Enviar Promoção",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [680, 600],
+      "id": "send-promotion"
+    }
+  ],
+  "connections": {
+    "🔗 Webhook WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "🤖 Processar Mensagem",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "💾 Salvar no CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 Processar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "📤 Enviar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Salvar no CRM": {
+      "main": [
+        [
+          {
+            "node": "🗄️ Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏰ Disparar Diário 9h": {
+      "main": [
+        [
+          {
+            "node": "👥 Buscar Clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "👥 Buscar Clientes": {
+      "main": [
+        [
+          {
+            "node": "📸 Enviar Promoção",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

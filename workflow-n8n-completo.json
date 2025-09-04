@@ -1,0 +1,578 @@
+{
+  "name": "WhatsApp API Completa - Automação",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "whatsapp",
+        "options": {
+          "responseMode": "responseNode"
+        }
+      },
+      "id": "webhook-whatsapp",
+      "name": "🪝 Webhook WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "whatsapp-webhook"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Processar mensagem recebida do WhatsApp\nconst data = items[0].json;\n\n// Verificar se é uma mensagem recebida\nif (data.event === 'message') {\n  const message = data.data.message.toLowerCase();\n  const from = data.data.from;\n  const messageId = data.data.id;\n  \n  console.log(`Mensagem recebida de ${from}: ${message}`);\n  \n  let response = null;\n  \n  // Auto-respostas baseadas no conteúdo\n  if (message.includes('preço') || message.includes('valor') || message.includes('precos')) {\n    response = {\n      to: from,\n      message: '💰 *Nossos Preços*\\n\\n📱 Smartphone: R$ 899\\n💻 Notebook: R$ 2.499\\n🎧 Fone: R$ 199\\n\\nDeseja mais informações sobre algum produto?'\n    };\n  }\n  \n  else if (message.includes('cardápio') || message.includes('menu') || message.includes('cardapio')) {\n    response = {\n      type: 'image',\n      to: from,\n      mediaUrl: 'https://picsum.photos/800/600',\n      caption: '🍕 *Nosso Cardápio Completo*\\n\\n✅ Pizzas tradicionais\\n✅ Hamburgers artesanais\\n✅ Bebidas geladas\\n\\nFaça seu pedido pelo WhatsApp!'\n    };\n  }\n  \n  else if (message.includes('localização') || message.includes('endereço') || message.includes('localizacao') || message.includes('endereco')) {\n    response = {\n      type: 'location',\n      to: from,\n      latitude: -23.5505,\n      longitude: -46.6333,\n      locationName: 'Nossa Loja - Centro',\n      address: 'Rua das Flores, 123 - Centro, São Paulo - SP, 01234-567'\n    };\n  }\n  \n  else if (message.includes('contato') || message.includes('suporte') || message.includes('atendimento')) {\n    response = {\n      type: 'contact',\n      to: from,\n      contactName: 'Suporte Técnico - WhatsApp',\n      contactPhone: '5511999887766'\n    };\n  }\n  \n  else if (message.includes('catálogo') || message.includes('produtos') || message.includes('catalogo')) {\n    response = {\n      type: 'list',\n      to: from,\n      message: '🛍️ *Escolha uma categoria do nosso catálogo:*',\n      listTitle: 'Nosso Catálogo',\n      listButton: 'Ver Categorias',\n      footerText: 'Loja Online - Entrega rápida',\n      sections: [\n        {\n          title: '📱 Eletrônicos',\n          rows: [\n            { id: 'elet1', title: 'Smartphones', description: 'iPhone, Samsung, Xiaomi' },\n            { id: 'elet2', title: 'Notebooks', description: 'Dell, HP, Lenovo' },\n            { id: 'elet3', title: 'Fones de Ouvido', description: 'JBL, Sony, Apple' }\n          ]\n        },\n        {\n          title: '🏠 Casa & Decoração',\n          rows: [\n            { id: 'casa1', title: 'Móveis', description: 'Sofás, mesas, cadeiras' },\n            { id: 'casa2', title: 'Decoração', description: 'Quadros, vasos, luminárias' }\n          ]\n        },\n        {\n          title: '👕 Moda & Estilo',\n          rows: [\n            { id: 'moda1', title: 'Roupas Masculinas', description: 'Camisas, calças, bermudas' },\n            { id: 'moda2', title: 'Roupas Femininas', description: 'Vestidos, blusas, saias' }\n          ]\n        }\n      ]\n    };\n  }\n  \n  else if (message.includes('ajuda') || message.includes('help') || message.includes('menu') || message === 'oi' || message === 'olá' || message === 'ola') {\n    response = {\n      type: 'buttons',\n      to: from,\n      message: '👋 *Olá! Bem-vindo à nossa loja!*\\n\\nComo posso te ajudar hoje?',\n      buttonText: 'Escolher Opção',\n      footerText: '🤖 Atendimento Automatizado 24h',\n      buttons: [\n        { id: 'btn1', text: '💰 Ver Preços', type: 'reply' },\n        { id: 'btn2', text: '📞 Falar com Vendedor', type: 'call', phone: '5511999887766' },\n        { id: 'btn3', text: '🌐 Visitar Site', type: 'url', url: 'https://minhaloja.com.br' },\n        { id: 'btn4', text: '🛍️ Ver Catálogo', type: 'reply' }\n      ]\n    };\n  }\n  \n  else if (message.includes('horário') || message.includes('horario') || message.includes('funcionamento')) {\n    response = {\n      to: from,\n      message: '🕒 *Horário de Funcionamento*\\n\\n📅 Segunda a Sexta: 8h às 18h\\n📅 Sábado: 8h às 14h\\n📅 Domingo: Fechado\\n\\n📱 Atendimento WhatsApp: 24h'\n    };\n  }\n  \n  else if (message.includes('entrega') || message.includes('frete') || message.includes('envio')) {\n    response = {\n      to: from,\n      message: '🚚 *Informações de Entrega*\\n\\n✅ Entrega grátis acima de R$ 99\\n✅ Prazo: 2-5 dias úteis\\n✅ Rastreamento incluso\\n\\n📦 Enviamos para todo o Brasil!'\n    };\n  }\n  \n  else {\n    response = {\n      to: from,\n      message: '🤖 *Olá! Sou o assistente virtual.*\\n\\n*Digite uma das opções:*\\n\\n• \"preços\" - Ver valores\\n• \"cardápio\" - Ver produtos\\n• \"localização\" - Nosso endereço\\n• \"contato\" - Falar com suporte\\n• \"catálogo\" - Ver produtos\\n• \"horário\" - Funcionamento\\n• \"entrega\" - Informações de envio\\n• \"ajuda\" - Menu principal'\n    };\n  }\n  \n  return [{ json: response }];\n}\n\n// Se não for mensagem, não processar\nreturn [];"
+      },
+      "id": "process-message",
+      "name": "🤖 Processar Mensagem",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "text-condition",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "image",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-message-type",
+      "name": "🔀 Verificar Tipo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/image",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $json.to }}"
+            },
+            {
+              "name": "mediaUrl",
+              "value": "={{ $json.mediaUrl }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.caption }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-image",
+      "name": "📸 Enviar Imagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "location-condition",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "location",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-location",
+      "name": "📍 É Localização?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/location",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $json.to }}"
+            },
+            {
+              "name": "latitude",
+              "value": "={{ $json.latitude }}"
+            },
+            {
+              "name": "longitude",
+              "value": "={{ $json.longitude }}"
+            },
+            {
+              "name": "locationName",
+              "value": "={{ $json.locationName }}"
+            },
+            {
+              "name": "address",
+              "value": "={{ $json.address }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-location",
+      "name": "📍 Enviar Localização",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1120, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "contact-condition",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "contact",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-contact",
+      "name": "👤 É Contato?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/contact",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $json.to }}"
+            },
+            {
+              "name": "contactName",
+              "value": "={{ $json.contactName }}"
+            },
+            {
+              "name": "contactPhone",
+              "value": "={{ $json.contactPhone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-contact",
+      "name": "👤 Enviar Contato",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1340, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "list-condition",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "list",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-list",
+      "name": "📋 É Lista?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/list",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "send-list",
+      "name": "📋 Enviar Lista",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1560, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "buttons-condition",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "buttons",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-buttons",
+      "name": "🔘 São Botões?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/buttons",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "send-buttons",
+      "name": "🔘 Enviar Botões",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1780, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8080/api/send/text",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $json.to }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-text",
+      "name": "💬 Enviar Texto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1780, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "✅ Webhook processado com sucesso"
+      },
+      "id": "webhook-response",
+      "name": "✅ Resposta Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [2000, 300]
+    }
+  ],
+  "connections": {
+    "🪝 Webhook WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "🤖 Processar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 Processar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "🔀 Verificar Tipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Verificar Tipo": {
+      "main": [
+        [
+          {
+            "node": "📸 Enviar Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📍 É Localização?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📍 É Localização?": {
+      "main": [
+        [
+          {
+            "node": "📍 Enviar Localização",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "👤 É Contato?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "👤 É Contato?": {
+      "main": [
+        [
+          {
+            "node": "👤 Enviar Contato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📋 É Lista?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 É Lista?": {
+      "main": [
+        [
+          {
+            "node": "📋 Enviar Lista",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔘 São Botões?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔘 São Botões?": {
+      "main": [
+        [
+          {
+            "node": "🔘 Enviar Botões",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "💬 Enviar Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📸 Enviar Imagem": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📍 Enviar Localização": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "👤 Enviar Contato": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 Enviar Lista": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔘 Enviar Botões": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💬 Enviar Texto": {
+      "main": [
+        [
+          {
+            "node": "✅ Resposta Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2025-09-03T22:20:00.000Z",
+  "versionId": "1"
+}
